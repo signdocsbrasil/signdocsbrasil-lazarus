@@ -36,6 +36,7 @@ type
     procedure RetryAfterHonored;
     procedure CreateWithKeyRetriedOn429And504;
     procedure CancelWithoutKeyNotRetriedOn503;
+    procedure CancelWithoutKeyRetriedOn429;
     procedure TransportErrorRetriedForGet;
     procedure TransportErrorNotRetriedForCancel;
     procedure RetriesExhausted;
@@ -288,6 +289,15 @@ begin
   // A mesma chave em todas as tentativas.
   AssertEquals(A[0].HeaderValue('X-Idempotency-Key'), A[2].HeaderValue('X-Idempotency-Key'));
   AssertEquals(A[1].HeaderValue('X-Idempotency-Key'), A[2].HeaderValue('X-Idempotency-Key'));
+end;
+
+procedure TRequesterTests.CancelWithoutKeyRetriedOn429;
+begin
+  // 429 e recusado antes de qualquer gravacao: repetir e seguro mesmo sem chave.
+  FFake.Enqueue(429, '{"type":"x","title":"Too Many Requests","status":429}', '1');
+  FFake.Enqueue(200, '{"sessionId":"ss_1","transactionId":"tx_1","status":"CANCELLED"}');
+  FClient.SigningSessions.Cancel('ss_1');
+  AssertEquals(2, Length(FFake.ApiRequests));
 end;
 
 procedure TRequesterTests.CancelWithoutKeyNotRetriedOn503;

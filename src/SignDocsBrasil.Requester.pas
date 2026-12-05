@@ -151,7 +151,10 @@ begin
     end;
 
     LRetryAfter := TSignDocsBrasilRetry.ParseRetryAfter(LResp.RetryAfter);
-    if LCanRetry and TSignDocsBrasilRetry.IsRetryableStatus(LResp.StatusCode) and
+    // 429 sempre pode ser repetido: a API recusa antes de gravar qualquer coisa.
+    // 502/503/504 so com GET ou chave de idempotencia.
+    if (LCanRetry or (LResp.StatusCode = 429)) and
+      TSignDocsBrasilRetry.IsRetryableStatus(LResp.StatusCode) and
       (LAttempt < FMaxRetries) then
     begin
       FSleepProc(TSignDocsBrasilRetry.DelayMs(LAttempt, LRetryAfter));
