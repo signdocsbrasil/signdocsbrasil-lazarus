@@ -4,7 +4,7 @@ Todas as mudanças relevantes deste SDK ficam registradas aqui. O formato segue
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
-## [0.1.0] - não lançada
+## [0.1.0] - 2026-12-05
 
 Primeira versão.
 
@@ -31,3 +31,12 @@ Primeira versão.
   3.2.2 não traz SHA-256 na FCL).
 - Pacote Lazarus `signdocsbrasil.lpk` (runtime, sem LCL), exemplos de console e
   testes FPCUnit.
+- No Linux/Unix, a code page padrão do programa passa a ser UTF-8 na
+  inicialização quando ela não é UTF-8 (`LANG=C`, comum em serviços e
+  contêineres), para não perder acentos. É um efeito global, o mesmo que a
+  `LazUTF8` faz em aplicações LCL; desligue com
+  `-dSIGNDOCSBRASIL_NO_UTF8_DEFAULT`.
+
+### Limitações conhecidas
+- Testado só no Linux; o Windows (em especial a carga do OpenSSL) ainda não
+  foi conferido.

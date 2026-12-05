@@ -9,9 +9,13 @@ sistemas contábeis e serviços em Lazarus/FPC no Windows e no Linux.
 - Só a FCL: `fphttpclient` + `opensslsockets` (TLS), `fpjson`. **Não depende da
   LCL**: serve para aplicações de console, serviços/daemons e aplicações LCL.
 - FPC 3.2.2 ou mais novo, Lazarus 2.2 ou mais novo.
-- Versão 0.1.0 (ainda não lançada). Licença MIT.
+- Versão 0.1.0. Licença MIT.
+- Testado no Linux (FPC 3.2.2: testes unitários e chamadas reais ao ambiente de
+  testes). **Ainda não testado no Windows**: o código é o mesmo e não depende do
+  sistema, mas a carga do OpenSSL no Windows não foi conferida. Se encontrar
+  problemas, abra uma issue.
 
-Existe também o SDK irmão para **Delphi** (`signdocsbrasil-delphi`, RTL do
+Está em preparação o SDK irmão para **Delphi** (`signdocsbrasil-delphi`, RTL do
 Delphi: `System.Net.HttpClient` e `System.JSON`). Os nomes públicos são os
 mesmos nos dois (units `SignDocsBrasil.*`, `TSignDocsBrasilClient`,
 `ESignDocsBrasilError`, `CreateSession`, `AddSession`, `CombinedStamp`...),
@@ -273,13 +277,28 @@ planejada para uma versão futura.
   nele; para guardar uma cópia, use `Raw.Obj.Clone` (e libere a cópia).
 - Configure o cliente antes de usar; depois, a mesma instância pode ser usada
   por várias threads. As chamadas são síncronas.
-- As strings são tratadas como texto e convertidas para UTF-8. Aplicações
-  Lazarus/LCL já usam UTF-8. No Linux/Unix, se o programa rodar com uma code
-  page que não é UTF-8 (`LANG=C`, comum em serviços), o SDK ajusta a code page
-  padrão para UTF-8 na inicialização (desligue com
-  `-dSIGNDOCSBRASIL_NO_UTF8_DEFAULT`).
+- As strings são tratadas como texto e convertidas para UTF-8 (veja abaixo).
 - Todas as requisições levam o `User-Agent`
   `signdocs-brasil-lazarus/<versão>`.
+
+### Texto e code page no Linux (efeito global)
+
+**Atenção:** no Linux/Unix, ao ser carregado, o SDK pode mudar a code page
+padrão do **programa inteiro** para UTF-8.
+
+- **Quando:** só se o programa iniciar com uma code page que não é UTF-8, o que
+  acontece com `LANG=C` ou `LANG=POSIX`, padrão em serviços systemd, contêineres
+  Docker e tarefas do cron. Com locale UTF-8 (o normal num terminal), nada muda.
+  No Windows nada é alterado.
+- **Por quê:** sem isso, o FPC perde os acentos ao converter o texto para o
+  JSON, e "João" chega à API como "Jo?o", sem erro nenhum. O nome errado iria
+  parar no documento assinado e nas evidências.
+- **É o mesmo que o Lazarus já faz:** aplicações LCL carregam a unit `LazUTF8`,
+  que faz esse ajuste na inicialização. Para elas, não muda nada.
+- **Para desligar:** compile com `-dSIGNDOCSBRASIL_NO_UTF8_DEFAULT` (no Lazarus:
+  **Opções do projeto > Opções do compilador > Personalizado**). Faça isso só se
+  o seu programa trabalha de propósito com outra code page (Latin-1, por
+  exemplo); nesse caso, converta para UTF-8 os textos passados ao SDK.
 
 ## Exemplos
 
