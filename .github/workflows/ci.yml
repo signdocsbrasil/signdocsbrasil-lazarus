@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Instalar FPC e Lazarus
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fpc lazarus libssl-dev
+          fpc -iV
+
+      - name: Compilar o pacote (lazbuild)
+        run: lazbuild signdocsbrasil.lpk
+
+      - name: Compilar os exemplos (fpc)
+        run: |
+          mkdir -p lib/samples
+          for p in samples/*/*.lpr tests/live/SmokeHml.lpr; do
+            fpc -vewn -Fusrc -Fisrc -FUlib/samples -FE"$(dirname "$p")" "$p"
+          done
+
+      - name: Testes (FPCUnit)
+        working-directory: tests
+        run: |
+          mkdir -p lib
+          fpc -vewn -Fu../src -Fi../src -FUlib -FE. SignDocsBrasilTests.lpr
+          ./SignDocsBrasilTests

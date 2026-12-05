@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CONFIG>
+  <Package Version="5">
+    <PathDelim Value="/"/>
+    <Name Value="signdocsbrasil"/>
+    <Type Value="RunTimeOnly"/>
+    <Author Value="SignDocs Brasil"/>
+    <CompilerOptions>
+      <Version Value="11"/>
+      <PathDelim Value="/"/>
+      <SearchPaths>
+        <IncludeFiles Value="src"/>
+        <OtherUnitFiles Value="src"/>
+        <UnitOutputDirectory Value="lib/$(TargetCPU)-$(TargetOS)"/>
+      </SearchPaths>
+      <Parsing>
+        <SyntaxOptions>
+          <SyntaxMode Value="Delphi"/>
+        </SyntaxOptions>
+      </Parsing>
+    </CompilerOptions>
+    <Description Value="SDK oficial da API de assinatura eletronica SignDocs Brasil para Free Pascal / Lazarus. Sem dependencia da LCL: serve para aplicacoes de console, servicos e LCL."/>
+    <License Value="MIT - Copyright (c) 2026 SignDocs Brasil"/>
+    <Version Minor="1"/>
+    <Files Count="18">
+      <Item1>
+        <Filename Value="src/SignDocsBrasil.Version.pas"/>
+        <UnitName Value="SignDocsBrasil.Version"/>
+      </Item1>
+      <Item2>
+        <Filename Value="src/SignDocsBrasil.Errors.pas"/>
+        <UnitName Value="SignDocsBrasil.Errors"/>
+      </Item2>
+      <Item3>
+        <Filename Value="src/SignDocsBrasil.Utils.pas"/>
+        <UnitName Value="SignDocsBrasil.Utils"/>
+      </Item3>
+      <Item4>
+        <Filename Value="src/SignDocsBrasil.Hmac.pas"/>
+        <UnitName Value="SignDocsBrasil.Hmac"/>
+      </Item4>
+      <Item5>
+        <Filename Value="src/SignDocsBrasil.Json.pas"/>
+        <UnitName Value="SignDocsBrasil.Json"/>
+      </Item5>
+      <Item6>
+        <Filename Value="src/SignDocsBrasil.Http.pas"/>
+        <UnitName Value="SignDocsBrasil.Http"/>
+      </Item6>
+      <Item7>
+        <Filename Value="src/SignDocsBrasil.Auth.pas"/>
+        <UnitName Value="SignDocsBrasil.Auth"/>
+      </Item7>
+      <Item8>
+        <Filename Value="src/SignDocsBrasil.Requester.pas"/>
+        <UnitName Value="SignDocsBrasil.Requester"/>
+      </Item8>
+      <Item9>
+        <Filename Value="src/SignDocsBrasil.Types.pas"/>
+        <UnitName Value="SignDocsBrasil.Types"/>
+      </Item9>
+      <Item10>
+        <Filename Value="src/SignDocsBrasil.SigningSessions.pas"/>
+        <UnitName Value="SignDocsBrasil.SigningSessions"/>
+      </Item10>
+      <Item11>
+        <Filename Value="src/SignDocsBrasil.Envelopes.pas"/>
+        <UnitName Value="SignDocsBrasil.Envelopes"/>
+      </Item11>
+      <Item12>
+        <Filename Value="src/SignDocsBrasil.Transactions.pas"/>
+        <UnitName Value="SignDocsBrasil.Transactions"/>
+      </Item12>
+      <Item13>
+        <Filename Value="src/SignDocsBrasil.Verify.pas"/>
+        <UnitName Value="SignDocsBrasil.Verify"/>
+      </Item13>
+      <Item14>
+        <Filename Value="src/SignDocsBrasil.Webhooks.pas"/>
+        <UnitName Value="SignDocsBrasil.Webhooks"/>
+      </Item14>
+      <Item15>
+        <Filename Value="src/SignDocsBrasil.Health.pas"/>
+        <UnitName Value="SignDocsBrasil.Health"/>
+      </Item15>
+      <Item16>
+        <Filename Value="src/SignDocsBrasil.Webhook.pas"/>
+        <UnitName Value="SignDocsBrasil.Webhook"/>
+      </Item16>
+      <Item17>
+        <Filename Value="src/SignDocsBrasil.Client.pas"/>
+        <UnitName Value="SignDocsBrasil.Client"/>
+      </Item17>
+      <Item18>
+        <Filename Value="src/signdocsbrasil.inc"/>
+        <Type Value="Include"/>
+      </Item18>
+    </Files>
+    <RequiredPkgs Count="1">
+      <Item1>
+        <PackageName Value="FCL"/>
+      </Item1>
+    </RequiredPkgs>
+    <UsageOptions>
+      <UnitPath Value="$(PkgOutDir)"/>
+    </UsageOptions>
+    <PublishOptions>
+      <Version Value="2"/>
+      <UseFileFilters Value="True"/>
+    </PublishOptions>
+  </Package>
+</CONFIG>

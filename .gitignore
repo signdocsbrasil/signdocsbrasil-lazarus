@@ -1,0 +1,24 @@
+# Saida de compilacao
+lib/
+backup/
+*.o
+*.ppu
+*.a
+*.rst
+*.rsj
+*.compiled
+*.exe
+*.dbg
+*.res
+*.lps
+
+# Executaveis dos exemplos e testes (Linux)
+samples/EnviarParaAssinatura/EnviarParaAssinatura
+samples/EnvelopeDoisSignatarios/EnvelopeDoisSignatarios
+samples/VerificarWebhook/VerificarWebhook
+tests/SignDocsBrasilTests
+tests/live/SmokeHml
+
+# Credenciais
+.env
+*.env
