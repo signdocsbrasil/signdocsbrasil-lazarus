@@ -23,13 +23,11 @@ jobs:
         include:
           - arch: x86_64
             fpcflags: -Px86_64
-            choco_flags: ''
-            ssl_dir: C:\Program Files\OpenSSL-Win64\bin
+            ssl_bits: 64
             ssl_dlls: libssl-3-x64.dll libcrypto-3-x64.dll
           - arch: i386
-            fpcflags: ''
-            choco_flags: --x86
-            ssl_dir: C:\Program Files (x86)\OpenSSL-Win32\bin
+            fpcflags: -Pi386
+            ssl_bits: 32
             ssl_dlls: libssl-3.dll libcrypto-3.dll
     defaults:
       run:
@@ -59,14 +57,26 @@ jobs:
       - name: Versao do compilador
         run: fpc ${{ matrix.fpcflags }} -iV; fpc ${{ matrix.fpcflags }} -iTP
 
-      - name: Instalar OpenSSL 3 (${{ matrix.arch }})
-        run: choco install openssl -y --no-progress ${{ matrix.choco_flags }}
+      # OpenSSL 3.5 (LTS) "Light" da slproweb, a distribuicao usual no Windows,
+      # com SHA-256 conferido pela lista publicada por eles.
+      - name: Instalar OpenSSL 3.5 (${{ matrix.ssl_bits }} bits)
+        run: |
+          $list = (Invoke-RestMethod 'https://raw.githubusercontent.com/slproweb/opensslhashes/master/win32_openssl_hashes.json').files
+          $pick = $list.PSObject.Properties.Value |
+            Where-Object { $_.light -and $_.installer -eq 'exe' -and $_.arch -eq 'INTEL' -and $_.bits -eq ${{ matrix.ssl_bits }} -and $_.basever -like '3.5.*' } |
+            Sort-Object { [version]$_.basever } | Select-Object -Last 1
+          if (-not $pick) { throw 'OpenSSL 3.5 nao encontrado na lista' }
+          Write-Host "OpenSSL $($pick.basever) ($($pick.bits) bits): $($pick.url)"
+          curl.exe -fsSL --retry 5 -o openssl-setup.exe $pick.url
+          if ((Get-FileHash openssl-setup.exe -Algorithm SHA256).Hash -ne $pick.sha256.ToUpper()) { throw 'SHA-256 nao confere' }
+          Start-Process -FilePath .\openssl-setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-','/DIR=C:\OpenSSL' -Wait
+          Get-ChildItem C:\OpenSSL -Recurse -Filter 'lib*-3*.dll' | Select-Object -ExpandProperty FullName
 
       - name: Testes (FPCUnit)
         working-directory: tests
         run: |
           New-Item -ItemType Directory -Force lib | Out-Null
-          fpc ${{ matrix.fpcflags }} -vewn -Fu..\src -Fi..\src -FUlib -FE. SignDocsBrasilTests.lpr
+          fpc ${{ matrix.fpcflags }} -vewn '-Fu..\src' '-Fi..\src' '-FUlib' '-FE.' SignDocsBrasilTests.lpr
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           .\SignDocsBrasilTests.exe
           exit $LASTEXITCODE
@@ -76,14 +86,16 @@ jobs:
           New-Item -ItemType Directory -Force lib\samples | Out-Null
           $progs = @(Get-ChildItem samples\*\*.lpr) + @(Get-Item tests\live\*.lpr)
           foreach ($p in $progs) {
-            fpc ${{ matrix.fpcflags }} -vewn -Fusrc -Fisrc -FUlib\samples "-FE$($p.DirectoryName)" $p.FullName
+            fpc ${{ matrix.fpcflags }} -vewn '-Fusrc' '-Fisrc' '-FUlib\samples' "-FE$($p.DirectoryName)" $p.FullName
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
 
       - name: Copiar as DLLs do OpenSSL para junto do .exe
         run: |
           foreach ($d in '${{ matrix.ssl_dlls }}'.Split(' ')) {
-            Copy-Item -Path (Join-Path '${{ matrix.ssl_dir }}' $d) -Destination tests\live\
+            $f = Get-ChildItem C:\OpenSSL -Recurse -Filter $d | Select-Object -First 1
+            if (-not $f) { throw "$d nao encontrada" }
+            Copy-Item -Path $f.FullName -Destination tests\live\
           }
           Get-ChildItem tests\live\*.dll | Format-Table Name, Length
 
