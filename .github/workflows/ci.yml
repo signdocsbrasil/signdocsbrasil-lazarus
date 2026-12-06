@@ -23,7 +23,7 @@ jobs:
       - name: Compilar os exemplos (fpc)
         run: |
           mkdir -p lib/samples
-          for p in samples/*/*.lpr tests/live/SmokeHml.lpr; do
+          for p in samples/*/*.lpr tests/live/*.lpr; do
             fpc -vewn -Fusrc -Fisrc -FUlib/samples -FE"$(dirname "$p")" "$p"
           done
 
@@ -33,3 +33,7 @@ jobs:
           mkdir -p lib
           fpc -vewn -Fu../src -Fi../src -FUlib -FE. SignDocsBrasilTests.lpr
           ./SignDocsBrasilTests
+
+      - name: HTTPS de verdade (TlsCheck, sem credencial)
+        working-directory: tests/live
+        run: ./TlsCheck

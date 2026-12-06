@@ -326,6 +326,10 @@ fpc -Fu../src -Fi../src -FUlib SignDocsBrasilTests.lpr
 ./SignDocsBrasilTests
 ```
 
+`tests/live/TlsCheck.lpr` confere o HTTPS sem credencial (chama `GET /health` e
+mostra qual OpenSSL foi carregado). O CI roda os testes e o `TlsCheck` no Linux
+e no Windows (32 e 64 bits, OpenSSL 3).
+
 `tests/live/SmokeHml.lpr` é um teste ao vivo opcional contra homologação: cria
 uma sessão **sem remetente** (nenhum e-mail é enviado), consulta e cancela, e
 faz o mesmo com um envelope de dois signatários.

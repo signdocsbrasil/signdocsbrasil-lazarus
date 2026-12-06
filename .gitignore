@@ -18,6 +18,7 @@ samples/EnvelopeDoisSignatarios/EnvelopeDoisSignatarios
 samples/VerificarWebhook/VerificarWebhook
 tests/SignDocsBrasilTests
 tests/live/SmokeHml
+tests/live/TlsCheck
 
 # Credenciais
 .env

@@ -1,0 +1,104 @@
+name: Windows
+
+# Compila e testa o SDK no Windows, 64 e 32 bits, com o FPC 3.2.2 oficial.
+# O TlsCheck faz um GET /health real (sem credencial) para conferir a carga do
+# OpenSSL 3 (libssl-3-x64.dll / libssl-3.dll), o caminho que o SDK ativa quando
+# o OpenSSL 1.1 procurado pelo FPC 3.2.2 nao existe.
+# O SmokeHml so roda se o repositorio tiver os segredos SIGNDOCS_CLIENT_ID e
+# SIGNDOCS_CLIENT_SECRET (credencial de homologacao).
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    name: Windows ${{ matrix.arch }}
+    runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            fpcflags: -Px86_64
+            choco_flags: ''
+            ssl_dir: C:\Program Files\OpenSSL-Win64\bin
+            ssl_dlls: libssl-3-x64.dll libcrypto-3-x64.dll
+          - arch: i386
+            fpcflags: ''
+            choco_flags: --x86
+            ssl_dir: C:\Program Files (x86)\OpenSSL-Win32\bin
+            ssl_dlls: libssl-3.dll libcrypto-3.dll
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      FPC_DIR: C:\fpc
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache do FPC
+        id: cache-fpc
+        uses: actions/cache@v4
+        with:
+          path: C:\fpc
+          key: fpc-3.2.2-win32-and-win64
+
+      - name: Instalar FPC 3.2.2 (win32 + cruzado win64)
+        if: steps.cache-fpc.outputs.cache-hit != 'true'
+        run: |
+          curl.exe -fsSL --retry 5 -o fpc-setup.exe "https://downloads.sourceforge.net/project/freepascal/Win32/3.2.2/fpc-3.2.2.win32.and.win64.exe"
+          Start-Process -FilePath .\fpc-setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-',"/DIR=$env:FPC_DIR" -Wait
+
+      - name: FPC no PATH
+        run: |
+          "$env:FPC_DIR\bin\i386-win32" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+
+      - name: Versao do compilador
+        run: fpc ${{ matrix.fpcflags }} -iV; fpc ${{ matrix.fpcflags }} -iTP
+
+      - name: Instalar OpenSSL 3 (${{ matrix.arch }})
+        run: choco install openssl -y --no-progress ${{ matrix.choco_flags }}
+
+      - name: Testes (FPCUnit)
+        working-directory: tests
+        run: |
+          New-Item -ItemType Directory -Force lib | Out-Null
+          fpc ${{ matrix.fpcflags }} -vewn -Fu..\src -Fi..\src -FUlib -FE. SignDocsBrasilTests.lpr
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          .\SignDocsBrasilTests.exe
+          exit $LASTEXITCODE
+
+      - name: Compilar os exemplos e os testes ao vivo
+        run: |
+          New-Item -ItemType Directory -Force lib\samples | Out-Null
+          $progs = @(Get-ChildItem samples\*\*.lpr) + @(Get-Item tests\live\*.lpr)
+          foreach ($p in $progs) {
+            fpc ${{ matrix.fpcflags }} -vewn -Fusrc -Fisrc -FUlib\samples "-FE$($p.DirectoryName)" $p.FullName
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+      - name: Copiar as DLLs do OpenSSL para junto do .exe
+        run: |
+          foreach ($d in '${{ matrix.ssl_dlls }}'.Split(' ')) {
+            Copy-Item -Path (Join-Path '${{ matrix.ssl_dir }}' $d) -Destination tests\live\
+          }
+          Get-ChildItem tests\live\*.dll | Format-Table Name, Length
+
+      - name: HTTPS de verdade (TlsCheck, sem credencial)
+        working-directory: tests/live
+        run: |
+          .\TlsCheck.exe
+          exit $LASTEXITCODE
+
+      - name: Teste ao vivo em homologacao (SmokeHml)
+        working-directory: tests/live
+        env:
+          SIGNDOCS_CLIENT_ID: ${{ secrets.SIGNDOCS_CLIENT_ID }}
+          SIGNDOCS_CLIENT_SECRET: ${{ secrets.SIGNDOCS_CLIENT_SECRET }}
+        run: |
+          if (-not $env:SIGNDOCS_CLIENT_ID) { Write-Host 'Sem segredos de homologacao: pulado.'; exit 0 }
+          .\SmokeHml.exe
+          exit $LASTEXITCODE
