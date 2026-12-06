@@ -229,7 +229,7 @@ begin
   LJson := nil;
   try
     try
-      LJson := GetJSON(LResp.BodyAsString);
+      LJson := GetJSON(LResp.BodyAsUtf8);
     except
       LJson := nil;
     end;

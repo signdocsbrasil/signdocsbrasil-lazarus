@@ -1,6 +1,7 @@
 unit SignDocsBrasil.Tests.Requester;
 
 {$mode delphi}{$H+}
+{$codepage utf8}
 
 { Cabecalhos (User-Agent, Authorization, X-Idempotency-Key), novas tentativas,
   401 com renovacao do token, download sem Authorization e polling, com o
@@ -57,12 +58,13 @@ type
     procedure WaitForCompletionTimesOut;
     procedure Empty204Body;
     procedure DelayCalculation;
+    procedure AccentedResponseNotDoubleEncoded;
   end;
 
 implementation
 
 uses
-  SignDocsBrasil.Errors, SignDocsBrasil.Types, SignDocsBrasil.SigningSessions,
+  fpjson, SignDocsBrasil.Errors, SignDocsBrasil.Types, SignDocsBrasil.SigningSessions,
   SignDocsBrasil.Envelopes, SignDocsBrasil.Transactions, SignDocsBrasil.Webhooks,
   SignDocsBrasil.Utils, SignDocsBrasil.Version, SignDocsBrasil.Auth;
 
@@ -616,6 +618,22 @@ begin
   AssertTrue(TSignDocsBrasilRetry.IsRetryableStatus(504));
   AssertFalse(TSignDocsBrasilRetry.IsRetryableStatus(500));
   AssertFalse(TSignDocsBrasilRetry.IsRetryableStatus(409));
+end;
+
+procedure TRequesterTests.AccentedResponseNotDoubleEncoded;
+var
+  T: TSignDocsBrasilTransaction;
+  O: TJSONObject;
+begin
+  // Corpo em UTF-8 vindo da API. Com a code page do programa em 1252 (console
+  // no Windows) ou UTF-8 (Linux, Lazarus), o nome chega certo, sem "Ã£".
+  FFake.Enqueue(200, '{"transactionId":"tx_1","status":"COMPLETED",' +
+    '"signer":{"name":"João Ação","displayName":"Łukasz Żółć"}}');
+  T := FClient.Transactions.Get('tx_1');
+  AssertEquals('João Ação', T.SignerName);
+  // O JSON bruto fica em UTF-8, inteiro, mesmo com letras fora da 1252.
+  O := T.Raw.Obj.Objects['signer'];
+  AssertTrue('Ł preservado no Raw', O.Strings['displayName'] = UTF8String('Łukasz Żółć'));
 end;
 
 initialization

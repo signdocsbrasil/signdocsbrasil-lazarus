@@ -154,6 +154,16 @@ begin
   end;
 end;
 
+function HasUtf8ATilde(const B: TBytes): Boolean;
+var
+  I: Integer;
+begin
+  Result := False;
+  for I := 0 to High(B) - 1 do
+    if (B[I] = $C3) and (B[I + 1] = $A3) then
+      Exit(True);
+end;
+
 procedure TJsonBuildTests.SigningSessionUtf8Bytes;
 var
   Req: TSignDocsBrasilSigningSessionRequest;
@@ -166,8 +176,9 @@ begin
     Req.Signer.Name := 'João Ação';
     Req.Signer.UserExternalId := 'c-1';
     B := SignDocsBrasilUtf8Bytes(Req.ToJsonString);
-    // "ã" em UTF-8 = C3 A3: os bytes do corpo sao UTF-8, nao Latin-1.
-    AssertTrue(Pos(#$C3#$A3, SignDocsBrasilUtf8String(B)) > 0);
+    // "ã" em UTF-8 = C3 A3: os bytes do corpo sao UTF-8, nao Latin-1 (confere
+    // nos bytes; uma string ja estaria na code page do programa).
+    AssertTrue(HasUtf8ATilde(B));
     J := Parse(SignDocsBrasilUtf8String(B));
     try
       AssertEquals('João Ação', J.Objects['signer'].Strings['name']);

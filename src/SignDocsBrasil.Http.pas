@@ -45,6 +45,9 @@ type
     ContentType: string;
     RetryAfter: string;
     function BodyAsString: string;
+    { Corpo como UTF-8, sem passar pela code page do programa (que no Windows
+      costuma ser a 1252 e perderia caracteres fora dela). }
+    function BodyAsUtf8: UTF8String;
     function IsSuccess: Boolean;
   end;
 
@@ -132,6 +135,13 @@ end;
 function TSignDocsBrasilHttpResponse.BodyAsString: string;
 begin
   Result := SignDocsBrasilUtf8String(Body);
+end;
+
+function TSignDocsBrasilHttpResponse.BodyAsUtf8: UTF8String;
+begin
+  SetLength(Result, Length(Body));
+  if Length(Body) > 0 then
+    Move(Body[0], Result[1], Length(Body));
 end;
 
 function TSignDocsBrasilHttpResponse.IsSuccess: Boolean;

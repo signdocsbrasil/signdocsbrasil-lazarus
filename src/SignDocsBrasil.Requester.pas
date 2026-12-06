@@ -110,7 +110,7 @@ var
   LAttempt, LRetryAfter: Integer;
   LReq: TSignDocsBrasilHttpRequest;
   LResp: TSignDocsBrasilHttpResponse;
-  LText: string;
+  LText: UTF8String;
 begin
   Result := nil;
   LUrl := FBaseUrl + APath;
@@ -166,7 +166,8 @@ begin
       LResp.BodyAsString, LRetryAfter);
   end;
 
-  LText := LResp.BodyAsString;
+  // Direto dos bytes UTF-8: o JSON nao passa pela code page do programa.
+  LText := LResp.BodyAsUtf8;
   if (LResp.StatusCode = 204) or (Trim(LText) = '') then
     Result := nil
   else

@@ -67,7 +67,7 @@ type
 
 { Interpreta um texto JSON (UTF-8) que deve ser um objeto. Levanta
   ESignDocsBrasilError se nao for. }
-function SignDocsBrasilParseJson(const AText: string): ISignDocsBrasilJson;
+function SignDocsBrasilParseJson(const AText: UTF8String): ISignDocsBrasilJson;
 
 { Embrulha um TJSONObject ja criado; a interface passa a ser a dona dele. }
 function SignDocsBrasilWrapJson(AObj: TJSONObject): ISignDocsBrasilJson;
@@ -236,7 +236,7 @@ begin
   Result := SignDocsBrasilJsonToString(FObj);
 end;
 
-function SignDocsBrasilParseJson(const AText: string): ISignDocsBrasilJson;
+function SignDocsBrasilParseJson(const AText: UTF8String): ISignDocsBrasilJson;
 var
   D: TJSONData;
 begin

@@ -191,16 +191,21 @@ end;
 
 function LoadFixture(const AName: string): TJSONObject;
 var
-  SL: TStringList;
+  FS: TFileStream;
+  U: UTF8String;
   D: TJSONData;
 begin
-  SL := TStringList.Create;
+  // As fixtures sao UTF-8. TStringList.LoadFromFile leria na code page do
+  // programa (1252 num programa de console no Windows) e trocaria "a" por "Ã£".
+  FS := TFileStream.Create(FixturesDir + AName + '.json', fmOpenRead or fmShareDenyWrite);
   try
-    SL.LoadFromFile(FixturesDir + AName + '.json');
-    D := GetJSON(SL.Text);
+    SetLength(U, FS.Size);
+    if FS.Size > 0 then
+      FS.ReadBuffer(U[1], FS.Size);
   finally
-    SL.Free;
+    FS.Free;
   end;
+  D := GetJSON(U);
   Result := D as TJSONObject;
 end;
 
