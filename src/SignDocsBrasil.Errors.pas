@@ -80,7 +80,7 @@ type
 implementation
 
 uses
-  fpjson, jsonparser;
+  fpjson, jsonparser, SignDocsBrasil.Utils;
 
 function ReadJsonString(AObj: TJSONObject; const AName: string): string;
 var
@@ -147,7 +147,7 @@ begin
   if Trim(AResponseBody) <> '' then
   begin
     try
-      LValue := GetJSON(AResponseBody);
+      LValue := GetJSON(SignDocsBrasilToUtf8(AResponseBody));
     except
       LValue := nil;
     end;

@@ -11,7 +11,7 @@ program SignDocsBrasilTests;
 {$mode delphi}{$H+}
 
 uses
-  {$IFDEF UNIX}cthreads,{$ENDIF}
+  {$IFDEF UNIX}cthreads, cwstring,{$ENDIF}
   SysUtils, Classes, fpcunit, testregistry, testutils,
   SignDocsBrasil.Tests.Support,
   SignDocsBrasil.Tests.Crypto,

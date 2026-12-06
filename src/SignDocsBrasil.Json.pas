@@ -67,7 +67,7 @@ type
 
 { Interpreta um texto JSON (UTF-8) que deve ser um objeto. Levanta
   ESignDocsBrasilError se nao for. }
-function SignDocsBrasilParseJson(const AText: UTF8String): ISignDocsBrasilJson;
+function SignDocsBrasilParseJson(const AText: RawByteString): ISignDocsBrasilJson;
 
 { Embrulha um TJSONObject ja criado; a interface passa a ser a dona dele. }
 function SignDocsBrasilWrapJson(AObj: TJSONObject): ISignDocsBrasilJson;
@@ -84,7 +84,7 @@ procedure SignDocsBrasilAddStringArray(AObj: TJSONObject; const AName: string;
 implementation
 
 uses
-  jsonparser, SignDocsBrasil.Errors;
+  jsonparser, SignDocsBrasil.Errors, SignDocsBrasil.Utils;
 
 { TSignDocsBrasilJson }
 
@@ -236,12 +236,12 @@ begin
   Result := SignDocsBrasilJsonToString(FObj);
 end;
 
-function SignDocsBrasilParseJson(const AText: UTF8String): ISignDocsBrasilJson;
+function SignDocsBrasilParseJson(const AText: RawByteString): ISignDocsBrasilJson;
 var
   D: TJSONData;
 begin
   try
-    D := GetJSON(AText);
+    D := GetJSON(SignDocsBrasilToUtf8(AText));
   except
     on E: Exception do
       raise ESignDocsBrasilError.CreateFmt('Resposta inesperada da API (JSON invalido): %s', [E.Message]);

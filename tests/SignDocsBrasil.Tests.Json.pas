@@ -14,6 +14,7 @@ uses
 type
   TJsonBuildTests = class(TTestCase)
   published
+    procedure Cp1252TextBecomesUtf8;
     procedure SigningSessionBodyMatchesVbaShape;
     procedure SigningSessionOwnerOmittedWhenEmpty;
     procedure SigningSessionCnpjSigner;
@@ -54,15 +55,15 @@ uses
 
 function Parse(const S: string): TJSONObject;
 begin
-  Result := GetJSON(S) as TJSONObject;
+  Result := GetJSON(SignDocsBrasilToUtf8(S)) as TJSONObject;
 end;
 
 function SameJson(const A, B: string): Boolean;
 var
   JA, JB: TJSONData;
 begin
-  JA := GetJSON(A);
-  JB := GetJSON(B);
+  JA := GetJSON(SignDocsBrasilToUtf8(A));
+  JB := GetJSON(SignDocsBrasilToUtf8(B));
   try
     Result := JA.AsJSON = JB.AsJSON;
   finally
@@ -154,6 +155,16 @@ begin
   end;
 end;
 
+function HasPair(const B: TBytes; X, Y: Byte): Boolean;
+var
+  I: Integer;
+begin
+  Result := False;
+  for I := 0 to High(B) - 1 do
+    if (B[I] = X) and (B[I + 1] = Y) then
+      Exit(True);
+end;
+
 function HasUtf8ATilde(const B: TBytes): Boolean;
 var
   I: Integer;
@@ -162,6 +173,22 @@ begin
   for I := 0 to High(B) - 1 do
     if (B[I] = $C3) and (B[I + 1] = $A3) then
       Exit(True);
+end;
+
+procedure TJsonBuildTests.Cp1252TextBecomesUtf8;
+var
+  R: RawByteString;
+  B: TBytes;
+  J: ISignDocsBrasilJson;
+begin
+  // Texto como um programa Windows (code page 1252) o tem: "inválido" = ...E1...
+  R := '{"detail":"CPF inv'#$E1'lido"}';
+  SetCodePage(R, 1252, False);
+  B := SignDocsBrasilUtf8Bytes(R);
+  AssertTrue('bytes UTF-8 (C3 A1), nao Latin-1 (E1)', HasPair(B, $C3, $A1));
+  J := SignDocsBrasilParseJson(R);
+  AssertTrue('o parser recebe UTF-8 de verdade, nao "?"',
+    J.Obj.Strings['detail'] = UTF8String('CPF inválido'));
 end;
 
 procedure TJsonBuildTests.SigningSessionUtf8Bytes;

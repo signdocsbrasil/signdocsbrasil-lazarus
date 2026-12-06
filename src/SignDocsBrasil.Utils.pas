@@ -20,6 +20,12 @@ interface
 uses
   SysUtils;
 
+{ O mesmo texto em UTF-8 de verdade, convertido a partir da code page que a
+  string carrega. Necessario antes de entregar texto ao fpjson: no FPC 3.2.2,
+  atribuir uma string 1252 a um UTF8String mantem os bytes 1252, e o GetJSON
+  le os bytes como UTF-8 ("ã" vira "?"). }
+function SignDocsBrasilToUtf8(const AValue: RawByteString): UTF8String;
+
 { Bytes UTF-8 do texto (sem BOM). }
 function SignDocsBrasilUtf8Bytes(const AValue: string): TBytes;
 
@@ -66,12 +72,25 @@ implementation
 uses
   Classes, DateUtils, base64, SignDocsBrasil.Errors;
 
+function SignDocsBrasilToUtf8(const AValue: RawByteString): UTF8String;
+var
+  R: RawByteString;
+begin
+  R := AValue;
+  if (R <> '') and (StringCodePage(R) <> CP_UTF8) then
+    SetCodePage(R, CP_UTF8, True);
+  Result := '';
+  SetLength(Result, Length(R));
+  if Length(R) > 0 then
+    Move(R[1], Result[1], Length(R));
+end;
+
 function SignDocsBrasilUtf8Bytes(const AValue: string): TBytes;
 var
   U: UTF8String;
 begin
   Result := nil;
-  U := UTF8String(AValue);
+  U := SignDocsBrasilToUtf8(AValue);
   SetLength(Result, Length(U));
   if Length(U) > 0 then
     Move(U[1], Result[0], Length(U));
