@@ -12,7 +12,7 @@ unit SignDocsBrasil.Version;
 interface
 
 const
-  SIGNDOCSBRASIL_VERSION = '0.1.0';
+  SIGNDOCSBRASIL_VERSION = '0.1.1';
   SIGNDOCSBRASIL_USER_AGENT = 'signdocs-brasil-lazarus/' + SIGNDOCSBRASIL_VERSION;
 
   SIGNDOCSBRASIL_BASE_URL_PRODUCTION = 'https://api.signdocs.com.br';

@@ -9,11 +9,10 @@ sistemas contábeis e serviços em Lazarus/FPC no Windows e no Linux.
 - Só a FCL: `fphttpclient` + `opensslsockets` (TLS), `fpjson`. **Não depende da
   LCL**: serve para aplicações de console, serviços/daemons e aplicações LCL.
 - FPC 3.2.2 ou mais novo, Lazarus 2.2 ou mais novo.
-- Versão 0.1.0. Licença MIT.
-- Testado no Linux (FPC 3.2.2: testes unitários e chamadas reais ao ambiente de
-  testes). **Ainda não testado no Windows**: o código é o mesmo e não depende do
-  sistema, mas a carga do OpenSSL no Windows não foi conferida. Se encontrar
-  problemas, abra uma issue.
+- Versão 0.1.1. Licença MIT.
+- Testado no Linux e no Windows (32 e 64 bits) a cada mudança, pelo CI: testes
+  unitários e uma chamada HTTPS real com o OpenSSL 3. No Windows, os testes rodam
+  também com a code page 1252, a padrão dos programas de console.
 
 Está em preparação o SDK irmão para **Delphi** (`signdocsbrasil-delphi`, RTL do
 Delphi: `System.Net.HttpClient` e `System.JSON`). Os nomes públicos são os

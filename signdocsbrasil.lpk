@@ -21,7 +21,7 @@
     </CompilerOptions>
     <Description Value="SDK oficial da API de assinatura eletronica SignDocs Brasil para Free Pascal / Lazarus. Sem dependencia da LCL: serve para aplicacoes de console, servicos e LCL."/>
     <License Value="MIT - Copyright (c) 2026 SignDocs Brasil"/>
-    <Version Minor="1"/>
+    <Version Minor="1" Release="1"/>
     <Files Count="18">
       <Item1>
         <Filename Value="src/SignDocsBrasil.Version.pas"/>

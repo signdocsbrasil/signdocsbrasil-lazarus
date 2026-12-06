@@ -4,6 +4,26 @@ Todas as mudanças relevantes deste SDK ficam registradas aqui. O formato segue
 [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o projeto usa
 [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
+## [0.1.1] - 2026-12-06
+
+### Corrigido
+- **Windows (code page 1252): acentos viravam "?"** nas respostas da API. No
+  FPC 3.2.2, atribuir uma string 1252 a um `UTF8String` mantém os bytes 1252, e
+  o parser JSON (fpjson) os lê como UTF-8. Agora todo texto é convertido para
+  UTF-8 pela code page que a string carrega (`SignDocsBrasilToUtf8`) antes do
+  parser, e as respostas são lidas direto dos bytes UTF-8. Programas LCL (que já
+  usam UTF-8) e o Linux não eram afetados.
+- O JSON bruto (`Raw`) guarda o texto inteiro, inclusive letras fora da code page
+  do programa.
+
+### Adicionado
+- CI no Windows (32 e 64 bits) com o FPC 3.2.2 oficial e o OpenSSL 3.5, e o
+  programa `tests/live/TlsCheck`, que confere o HTTPS sem credencial.
+
+### Limitações conhecidas
+- Num programa 1252, campos tipados (`string`) só guardam letras da 1252; as
+  demais ficam disponíveis no `Raw`.
+
 ## [0.1.0] - 2026-12-05
 
 Primeira versão.
@@ -38,5 +58,4 @@ Primeira versão.
   `-dSIGNDOCSBRASIL_NO_UTF8_DEFAULT`.
 
 ### Limitações conhecidas
-- Testado só no Linux; o Windows (em especial a carga do OpenSSL) ainda não
-  foi conferido.
+- Testado só no Linux (o Windows passou a ser testado na 0.1.1).
